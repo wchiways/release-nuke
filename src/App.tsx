@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Release } from "./lib/types";
-import { getChangelog, getLatest } from "./lib/api";
+import { clearCache, getChangelog, getLatest } from "./lib/api";
 import { Header } from "./components/Header";
 import { LatestReleaseCard } from "./components/LatestReleaseCard";
 import { DownloadButtons } from "./components/DownloadButtons";
 import { ChangelogList } from "./components/ChangelogList";
-import { LoadingState } from "./components/LoadingState";
 import { ErrorState } from "./components/ErrorState";
+import { SkeletonCard } from "./components/SkeletonCard";
+import { SkeletonList } from "./components/SkeletonList";
 
 type LoadState<T> =
   | { status: "idle" }
@@ -23,36 +24,74 @@ function App() {
   const [latest, setLatest] = useState<LoadState<Release>>({ status: "idle" });
   const [changelog, setChangelog] = useState<LoadState<Release[]>>({ status: "idle" });
 
+  // 使用 ref 跟踪最新的请求 ID，防止乱序写入
+  const latestRequestId = useRef(0);
+  const changelogRequestId = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   const loadAll = useCallback(async () => {
+    // 取消之前的请求
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+
+    // 清除缓存以强制刷新
+    clearCache();
+
+    // 创建新的 AbortController
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    // 生成新的请求 ID
+    const currentLatestId = ++latestRequestId.current;
+    const currentChangelogId = ++changelogRequestId.current;
+
     setLatest({ status: "loading" });
     setChangelog({ status: "loading" });
 
     const [a, b] = await Promise.allSettled([getLatest(), getChangelog()]);
 
-    if (a.status === "fulfilled") setLatest({ status: "success", data: a.value });
-    else setLatest({ status: "error", message: getErrorMessage(a.reason) });
+    // 只有当请求 ID 匹配时才更新状态，防止旧请求覆盖新请求
+    if (currentLatestId === latestRequestId.current && !controller.signal.aborted) {
+      if (a.status === "fulfilled") setLatest({ status: "success", data: a.value });
+      else setLatest({ status: "error", message: getErrorMessage(a.reason) });
+    }
 
-    if (b.status === "fulfilled") setChangelog({ status: "success", data: b.value });
-    else setChangelog({ status: "error", message: getErrorMessage(b.reason) });
+    if (currentChangelogId === changelogRequestId.current && !controller.signal.aborted) {
+      if (b.status === "fulfilled") setChangelog({ status: "success", data: b.value });
+      else setChangelog({ status: "error", message: getErrorMessage(b.reason) });
+    }
   }, []);
 
   const reloadLatest = useCallback(async () => {
+    const currentId = ++latestRequestId.current;
     setLatest({ status: "loading" });
     try {
       const data = await getLatest();
-      setLatest({ status: "success", data });
+      // 只有当请求 ID 匹配时才更新状态
+      if (currentId === latestRequestId.current) {
+        setLatest({ status: "success", data });
+      }
     } catch (e) {
-      setLatest({ status: "error", message: getErrorMessage(e) });
+      if (currentId === latestRequestId.current) {
+        setLatest({ status: "error", message: getErrorMessage(e) });
+      }
     }
   }, []);
 
   const reloadChangelog = useCallback(async () => {
+    const currentId = ++changelogRequestId.current;
     setChangelog({ status: "loading" });
     try {
       const data = await getChangelog();
-      setChangelog({ status: "success", data });
+      // 只有当请求 ID 匹配时才更新状态
+      if (currentId === changelogRequestId.current) {
+        setChangelog({ status: "success", data });
+      }
     } catch (e) {
-      setChangelog({ status: "error", message: getErrorMessage(e) });
+      if (currentId === changelogRequestId.current) {
+        setChangelog({ status: "error", message: getErrorMessage(e) });
+      }
     }
   }, []);
 
@@ -67,7 +106,7 @@ function App() {
 
         <div className="grid gap-4">
           {latest.status === "loading" || latest.status === "idle" ? (
-            <LoadingState label="加载最新版本…" />
+            <SkeletonCard />
           ) : latest.status === "error" ? (
             <ErrorState title="最新版本加载失败" message={latest.message} onRetry={reloadLatest} />
           ) : (
@@ -77,7 +116,7 @@ function App() {
           {latest.status === "success" ? <DownloadButtons latest={latest.data} /> : null}
 
           {changelog.status === "loading" || changelog.status === "idle" ? (
-            <LoadingState label="加载更新日志…" />
+            <SkeletonList />
           ) : changelog.status === "error" ? (
             <ErrorState title="更新日志加载失败" message={changelog.message} onRetry={reloadChangelog} />
           ) : (

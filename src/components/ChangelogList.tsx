@@ -24,16 +24,23 @@ export function ChangelogList(props: { releases: Release[] }) {
                 type="button"
                 className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
                 onClick={() => setOpen((s) => ({ ...s, [r.id]: !s[r.id] }))}
+                aria-expanded={isOpen}
+                aria-controls={`changelog-${r.id}`}
               >
                 <div>
                   <div className="text-sm font-medium text-zinc-100">{formatTitle(r)}</div>
                   <div className="mt-1 text-xs text-zinc-500">点击{isOpen ? "收起" : "展开"}</div>
                 </div>
-                <div className="text-xs text-zinc-500">{isOpen ? "-" : "+"}</div>
+                <div className="text-xs text-zinc-500" aria-hidden="true">{isOpen ? "-" : "+"}</div>
               </button>
 
               {isOpen ? (
-                <div className="border-t border-zinc-800 px-4 py-3">
+                <div
+                  id={`changelog-${r.id}`}
+                  role="region"
+                  aria-labelledby={`changelog-title-${r.id}`}
+                  className="border-t border-zinc-800 px-4 py-3"
+                >
                   {r.changes?.length ? (
                     <ul className="space-y-2">
                       {r.changes.map((c, idx) => (

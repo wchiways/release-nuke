@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Release } from "./lib/types";
 import { clearCache, getChangelog, getLatest } from "./lib/api";
+import { SEO } from "./components/SEO";
 import { Header } from "./components/Header";
 import { LatestReleaseCard } from "./components/LatestReleaseCard";
 import { DownloadButtons } from "./components/DownloadButtons";
@@ -102,6 +103,7 @@ function App() {
   return (
     <div className="min-h-screen bg-zinc-950 px-4 py-10 text-zinc-100">
       <div className="mx-auto w-full max-w-4xl">
+        <SEO latest={latest.status === "success" ? latest.data : undefined} />
         <Header />
 
         <div className="grid gap-4">

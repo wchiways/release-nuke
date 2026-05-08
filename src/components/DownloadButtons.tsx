@@ -81,6 +81,7 @@ export function DownloadButtons(props: { latest: Release }) {
                     : "cursor-not-allowed border-zinc-800 bg-zinc-950/30 text-zinc-500")
                 }
                 aria-disabled={!available}
+                tabIndex={available ? undefined : -1}
                 onClick={(e) => {
                   if (!available) e.preventDefault();
                 }}

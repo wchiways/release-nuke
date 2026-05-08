@@ -42,7 +42,7 @@ function CopyButton(props: { hash: string }) {
     <button
       type="button"
       onClick={copy}
-      className="ml-2 text-xs text-zinc-500 hover:text-zinc-300 transition-colors focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none rounded"
+      className="ml-2 text-xs text-zinc-400 hover:text-zinc-300 transition-colors focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none rounded"
       title="复制 SHA-256 哈希"
     >
       {copied ? "已复制 ✓" : "复制 Hash"}
@@ -89,7 +89,7 @@ export function DownloadButtons(props: { latest: Release }) {
                 {dl?.size ? (
                   <span className="text-xs text-zinc-400">{formatSize(dl.size)}</span>
                 ) : !available ? (
-                  <span className="text-xs text-zinc-500">暂无</span>
+                  <span className="text-xs text-zinc-400">暂无</span>
                 ) : null}
               </a>
             </div>
@@ -99,14 +99,14 @@ export function DownloadButtons(props: { latest: Release }) {
 
       {/* SHA-256 hash row */}
       {latest.downloadStats?.total ? (
-        <div className="mt-3 flex items-center text-xs text-zinc-500">
+        <div className="mt-3 flex items-center text-xs text-zinc-400">
           <span>SHA-256:</span>
           <code className="ml-2 font-mono text-zinc-400">{latest.hash.slice(0, 16)}...</code>
           <CopyButton hash={latest.hash} />
         </div>
       ) : null}
 
-      <div className="mt-2 text-xs text-zinc-500">点击将跳转到公开下载接口并触发下载</div>
+      <div className="mt-2 text-xs text-zinc-400">点击将跳转到公开下载接口并触发下载</div>
     </section>
   );
 }

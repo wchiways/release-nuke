@@ -42,7 +42,7 @@ function CopyButton(props: { hash: string }) {
     <button
       type="button"
       onClick={copy}
-      className="ml-2 text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+      className="ml-2 text-xs text-zinc-500 hover:text-zinc-300 transition-colors focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none rounded"
       title="复制 SHA-256 哈希"
     >
       {copied ? "已复制 ✓" : "复制 Hash"}
@@ -75,7 +75,7 @@ export function DownloadButtons(props: { latest: Release }) {
                 key={p.key}
                 href={available ? href : undefined}
                 className={
-                  "flex flex-col items-center gap-1 rounded-xl border px-4 py-3 text-sm font-medium transition " +
+                  "flex flex-col items-center gap-1 rounded-xl border px-4 py-3 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none " +
                   (available
                     ? "border-zinc-700 bg-zinc-950 text-zinc-100 hover:bg-zinc-900"
                     : "cursor-not-allowed border-zinc-800 bg-zinc-950/30 text-zinc-500")

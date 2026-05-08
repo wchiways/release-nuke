@@ -22,7 +22,7 @@ export function ChangelogList(props: { releases: Release[] }) {
             <div key={r.id} className="rounded-xl border border-zinc-800 bg-zinc-950/30">
               <button
                 type="button"
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none"
                 onClick={() => setOpen((s) => ({ ...s, [r.id]: !s[r.id] }))}
                 aria-expanded={isOpen}
                 aria-controls={`changelog-${r.id}`}

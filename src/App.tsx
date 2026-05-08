@@ -128,7 +128,7 @@ function App() {
           <div className="pt-2">
             <button
               type="button"
-              className="text-xs text-zinc-500 hover:text-zinc-300"
+              className="text-xs text-zinc-500 hover:text-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none rounded"
               onClick={loadAll}
             >
               刷新全部数据

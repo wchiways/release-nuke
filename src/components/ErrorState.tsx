@@ -6,7 +6,7 @@ export function ErrorState(props: { title?: string; message: string; onRetry?: (
       {props.onRetry ? (
         <div className="mt-3">
           <button
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-900"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none"
             onClick={props.onRetry}
             type="button"
           >

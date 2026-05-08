@@ -28,7 +28,7 @@ export function ChangelogList(props: { releases: Release[] }) {
                 aria-controls={`changelog-${r.id}`}
               >
                 <div>
-                  <div className="text-sm font-medium text-zinc-100">{formatTitle(r)}</div>
+                  <span id={`changelog-title-${r.id}`} className="text-sm font-medium text-zinc-100">{formatTitle(r)}</span>
                   <div className="mt-1 text-xs text-zinc-500">点击{isOpen ? "收起" : "展开"}</div>
                 </div>
                 <div className="text-xs text-zinc-500" aria-hidden="true">{isOpen ? "-" : "+"}</div>
